@@ -1,0 +1,20 @@
+version: 0.2
+
+env:
+  variables:
+    IMAGE_REPO_NAME: "tinypdf"
+
+phases:
+  pre_build:
+    commands:
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR="${ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
+      - TAG=$(echo "${CODEBUILD_RESOLVED_SOURCE_VERSION:-latest}" | cut -c 1-7)
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$ECR"
+  build:
+    commands:
+      - docker build -t "${ECR}/${IMAGE_REPO_NAME}:${TAG}" -t "${ECR}/${IMAGE_REPO_NAME}:latest" .
+  post_build:
+    commands:
+      - docker push "${ECR}/${IMAGE_REPO_NAME}:${TAG}"
+      - docker push "${ECR}/${IMAGE_REPO_NAME}:latest"
