@@ -1,1 +1,3 @@
-# tinypng_clone
+# tinypdf_clone
+
+target : https://www.tinypdf.net/
